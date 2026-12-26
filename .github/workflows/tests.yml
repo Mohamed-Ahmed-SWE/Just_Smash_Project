@@ -6,6 +6,20 @@ permissions:
   contents: read
 
 jobs:
+  library-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for known security problems in FlatLaf
+        run: |
+          version=$(grep -A1 '<artifactId>flatlaf<' pom.xml | sed -n 's/.*<version>\(.*\)<.*/\1/p')
+          test -n "$version"
+          curl -sSf https://api.osv.dev/v1/query \
+            -d "{\"version\": \"$version\", \"package\": {\"name\": \"com.formdev:flatlaf\", \"ecosystem\": \"Maven\"}}" \
+            -o result.json
+          cat result.json
+          test "$(tr -d '[:space:]' < result.json)" = "{}"
+
   tests:
     strategy:
       matrix:

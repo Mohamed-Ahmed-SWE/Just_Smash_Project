@@ -2,14 +2,27 @@
 
 A cashier program (point of sale) for a burger restaurant called Just Smash. It is a desktop program written in Java with Swing and [FlatLaf](https://www.formdev.com/flatlaf/).
 
+![The cashier's window](docs/screenshots/dashboard.png)
+
+## Demo video
+
+<!-- PUT THE VIDEO LINK HERE -->
+[Watch the demo](docs/demo.mp4)
+
 ## Features
 
 - **Menu:** 15 items with a picture, a price and a quantity from 0 to 20
 - **Order:** the tax (14%), subtotal and total follow every change
 - **Receipt:** shows the items while you choose them, adds the totals, and prints
-- **Login:** you choose the username and password the first time. Only a hash of the password is saved
+- **Login:** you choose the username and password the first time. Only a hash of the password is saved, and 5 wrong passwords need a wait
 - **Clock:** the time and date, updated every second
 - **Window:** move it, minimize it or make it any size. The menu arranges itself
+
+## Screenshots
+
+| Login | A small window |
+|---|---|
+| ![Choosing a username and password](docs/screenshots/login.png) | ![The menu in three columns](docs/screenshots/small.png) |
 
 ## How to run
 
@@ -55,6 +68,7 @@ flowchart LR
 | `Order.java` | The quantities, tax and totals |
 | `Receipt.java` | The text of the receipt |
 | `Account.java` | The username and the password hash |
+| `LoginLimit.java` | The wait after 5 wrong passwords |
 | `ui/` | The windows |
 
 ## Limits

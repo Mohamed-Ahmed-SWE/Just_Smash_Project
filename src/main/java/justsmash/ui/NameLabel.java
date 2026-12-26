@@ -8,6 +8,7 @@ import javax.swing.SwingConstants;
 class NameLabel extends JLabel {
     private static final int BIGGEST = 15;
     private static final int SMALLEST = 11;
+    private static final int SPARE = 8; // on a screen with zoom, letters can be a little wider
 
     NameLabel(String text) {
         super(text, SwingConstants.CENTER);
@@ -19,7 +20,7 @@ class NameLabel extends JLabel {
     public void setBounds(int x, int y, int width, int height) {
         super.setBounds(x, y, width, height);
         int size = BIGGEST;
-        while (size > SMALLEST && getFontMetrics(Style.bold(size)).stringWidth(getText()) > width) {
+        while (size > SMALLEST && getFontMetrics(Style.bold(size)).stringWidth(getText()) > width - SPARE) {
             size--;
         }
         if (getFont().getSize() != size) {
