@@ -38,6 +38,7 @@ public final class Style {
         UIManager.put("CheckBox.arc", 6);
         UIManager.put("ScrollBar.thumbArc", 999);
         UIManager.put("ScrollBar.width", 12);
+        UIManager.put("TitlePane.unifiedBackground", false);
         UIManager.put("TitlePane.background", DARK);
         UIManager.put("TitlePane.foreground", Color.WHITE);
         UIManager.put("TitlePane.inactiveBackground", DARK);
