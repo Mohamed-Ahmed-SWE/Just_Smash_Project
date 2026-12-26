@@ -1,39 +1,67 @@
-# Just_Smash_Project
-- The Just Smash Point of Sale (POS) system is a Java-based desktop application designed for a fast-food restaurant named "Just Smash".
-- It provides a user-friendly interface for cashiers and administrators to manage orders, calculate totals, generate receipts, and handle basic transactions. The application includes a login system for secure access and a dashboard for order processing.
+# Just Smash
 
-## 🚀 Features
+A cashier program (point of sale) for a burger restaurant called Just Smash. It is a desktop program written in Java with Swing and [FlatLaf](https://www.formdev.com/flatlaf/).
 
+## Features
 
-### 🔐 Login System
-- **Purpose:** Secure access to the system.
-- **Credentials:**
-  - Username: `just_smash`
-  - Password: `1234*`
-- **Roles:**
-  - **Cashier:** Accesses the order processing dashboard.
-  - **Admin:** Same access as cashier.
-- **Validation:** Handles incorrect credentials and empty fields.
+- **Menu:** 15 items with a picture, a price and a quantity from 0 to 20
+- **Order:** the tax (14%), subtotal and total follow every change
+- **Receipt:** shows the items while you choose them, adds the totals, and prints
+- **Login:** you choose the username and password the first time. Only a hash of the password is saved
+- **Clock:** the time and date, updated every second
+- **Window:** move it, minimize it or make it any size. The menu arranges itself
 
-### 🖥️ Dashboard
-- **Menu Display:**
-  - Displays 15 menu items (e.g., Single Smash Classic, Fries, V7 Cola).
-  - Includes images, prices, checkboxes, and quantity spinners (0–20).
-- **Order Processing:**
-  - Calculates subtotal, tax, and total.
-  - Displays order details for receipt generation.
-- **Receipt Generation:**
-  - Prints a formatted summary including item breakdown, tax, and total.
-  - Requires "Total" button to be pressed first.
-- **Real-Time Clock:**
-  - Shows current date and time, updated every second.
-- **Buttons:**
-  - **Total:** Compute final amount.
-  - **Receipt:** Print the receipt.
-  - **Reset:** Clear selections and totals.
-  - **Exit:** Close the application.
-- **Window Dragging:** Custom draggable top panel.
+## How to run
 
-![images](https://github.com/user-attachments/assets/12986f64-a791-4f8b-860c-29202d2a6618)
+You need [Java 17 or newer](https://adoptium.net/) (the JDK). The first run downloads Maven for you.
 
-![Screenshot 2025-06-08 061611](https://github.com/user-attachments/assets/82f54fb1-15dd-4224-8526-34f57227e739)
+On Windows:
+
+```powershell
+.\mvnw.cmd package
+java -jar target\just-smash.jar
+```
+
+On Linux or macOS:
+
+```bash
+./mvnw package
+java -jar target/just-smash.jar
+```
+
+The first command also runs the tests. If you forget the password, delete `data/account.properties` and choose a new one.
+
+## How to use it
+
+1. Choose a quantity, then tick **Purchase**.
+2. Press **Total** to add the totals to the receipt.
+3. Press **Receipt** to print it.
+4. Press **Reset** to start the next order.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Login[LoginWindow] --> Account --> File[(account.properties)]
+    Login --> Dashboard[DashboardWindow]
+    Dashboard --> Card[ProductCard] --> Menu
+    Dashboard --> Panel[OrderPanel] --> Order
+    Panel --> Receipt --> Order
+```
+
+| File | Its job |
+|---|---|
+| `Menu.java` | The items and their prices |
+| `Order.java` | The quantities, tax and totals |
+| `Receipt.java` | The text of the receipt |
+| `Account.java` | The username and the password hash |
+| `ui/` | The windows |
+
+## Limits
+
+- One account. Admin and Cashier open the same dashboard
+- Orders are not saved after you close the program
+
+## License
+
+[MIT](LICENSE)
