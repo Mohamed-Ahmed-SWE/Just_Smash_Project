@@ -1,17 +1,22 @@
-package justsmash;
+package justsmash.order;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import justsmash.menu.Product;
 
 /** The products a customer chose. The totals are always calculated from them, so they cannot go wrong. */
 public class Order {
     public static final int MAX_QUANTITY = 20;
-    private static final BigDecimal TAX_RATE = new BigDecimal("0.14");
 
+    private final TaxRule taxRule;
     private final Map<Product, Integer> quantities = new LinkedHashMap<>();
+
+    public Order(TaxRule taxRule) {
+        this.taxRule = taxRule;
+    }
 
     /** Sets how many of a product the customer wants. Zero removes the product. */
     public void setQuantity(Product product, int quantity) {
@@ -46,14 +51,18 @@ public class Order {
     }
 
     public BigDecimal getTax() {
-        return getSubtotal().multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
+        return taxRule.taxOn(getSubtotal());
+    }
+
+    public String getTaxLabel() {
+        return taxRule.label();
     }
 
     public BigDecimal getTotal() {
         return getSubtotal().add(getTax());
     }
 
-    public static BigDecimal priceOf(Product product, int quantity) {
+    static BigDecimal priceOf(Product product, int quantity) {
         return product.price().multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP);
     }
 }

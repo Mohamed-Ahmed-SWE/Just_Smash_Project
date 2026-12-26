@@ -6,7 +6,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.io.IOException;
-import java.time.Clock;
 import java.util.Arrays;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -17,21 +16,25 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import justsmash.Account;
-import justsmash.LoginLimit;
+import justsmash.account.Account;
+import justsmash.account.TooManyTriesException;
 
-/** The first window. The first time, it asks for a new username and password. */
+/** The first window. When there is no account yet, it asks for a new username and password. */
 public class LoginWindow extends JFrame {
     private final Account account;
-    private final LoginLimit limit = new LoginLimit(Clock.systemUTC());
+    private final String loginHint;
+    private final Runnable openProgram;
     private final JLabel hint = Style.label("", Style.plain(14), Style.MUTED);
     private final JTextField username = new JTextField();
     private final JPasswordField password = new JPasswordField();
     private final JPanel buttons = new JPanel(new GridLayout(1, 0, 12, 0));
 
-    public LoginWindow(Account account) {
+    /** Shows loginHint above the fields, and calls openProgram after a correct login. */
+    public LoginWindow(Account account, String loginHint, Runnable openProgram) {
         super("Just Smash");
         this.account = account;
+        this.loginHint = loginHint;
+        this.openProgram = openProgram;
         setIconImages(Logo.windowIcons());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -86,7 +89,7 @@ public class LoginWindow extends JFrame {
     private void showButtons() {
         buttons.removeAll();
         if (account.exists()) {
-            hint.setText("Log in to start");
+            hint.setText(loginHint);
             // The two roles open the same dashboard.
             addButton("Admin", Style.CARD, Style.TEXT, this::logIn);
             getRootPane().setDefaultButton(addButton("Cashier", Style.RED, Color.WHITE, this::logIn));
@@ -128,15 +131,14 @@ public class LoginWindow extends JFrame {
                 showError("Please enter username");
             } else if (typed.length == 0) {
                 showError("Please enter password");
-            } else if (limit.secondsLeft() > 0) {
-                showError("Too many wrong tries. Wait " + limit.secondsLeft() + " seconds");
             } else if (account.matches(username.getText(), typed)) {
-                new DashboardWindow().setVisible(true);
+                openProgram.run();
                 dispose();
             } else {
-                limit.wrongPassword();
                 showError("Wrong username or password");
             }
+        } catch (TooManyTriesException ex) {
+            showError(ex.getMessage());
         } catch (IOException ex) {
             showError("The account could not be read: " + ex.getMessage());
         } finally {

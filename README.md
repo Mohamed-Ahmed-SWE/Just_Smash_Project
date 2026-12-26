@@ -14,7 +14,7 @@ A cashier program (point of sale) for a burger restaurant called Just Smash. It 
 - **Menu:** 15 items with a picture, a price and a quantity from 0 to 20
 - **Order:** the tax (14%), subtotal and total follow every change
 - **Receipt:** shows the items while you choose them, adds the totals, and prints
-- **Login:** you choose the username and password the first time. Only a hash of the password is saved, and 5 wrong passwords need a wait
+- **Login:** only a hash of the password is saved, and 5 wrong passwords need a wait
 - **Clock:** the time and date, updated every second
 - **Window:** move it, minimize it or make it any size. The menu arranges itself
 
@@ -22,7 +22,7 @@ A cashier program (point of sale) for a burger restaurant called Just Smash. It 
 
 | Login | A small window |
 |---|---|
-| ![Choosing a username and password](docs/screenshots/login.png) | ![The menu in three columns](docs/screenshots/small.png) |
+| ![The login window with the demo account](docs/screenshots/login.png) | ![The menu in three columns](docs/screenshots/small.png) |
 
 ## How to run
 
@@ -42,7 +42,19 @@ On Linux or macOS:
 java -jar target/just-smash.jar
 ```
 
-The first command also runs the tests. If you forget the password, delete `data/account.properties` and choose a new one.
+The first command also runs the tests.
+
+## Login
+
+| Username | Password |
+|---|---|
+| `cashier` | `smash123` |
+
+This is a demo account that everyone can see. To use your own, delete `data/account.properties` if it is there, then start the program like this and choose a username and password:
+
+```
+java -jar target/just-smash.jar --own-account
+```
 
 ## How to use it
 
@@ -53,29 +65,86 @@ The first command also runs the tests. If you forget the password, delete `data/
 
 ## How it works
 
+It was our project for the object-oriented programming (OOP) course. The rules of the shop know nothing about the windows, so they can be tested alone.
+
 ```mermaid
-flowchart LR
-    Login[LoginWindow] --> Account --> File[(account.properties)]
-    Login --> Dashboard[DashboardWindow]
-    Dashboard --> Card[ProductCard] --> Menu
-    Dashboard --> Panel[OrderPanel] --> Order
-    Panel --> Receipt --> Order
+classDiagram
+    class Menu {
+        <<interface>>
+    }
+    class Account {
+        <<interface>>
+    }
+    class TaxRule {
+        <<interface>>
+    }
+    class OrderListener {
+        <<interface>>
+    }
+    class Receipt {
+        <<abstract>>
+    }
+    Menu <|.. BurgerMenu
+    Account <|.. FileAccount
+    Account <|.. ProtectedAccount
+    ProtectedAccount --> Account : protects
+    TaxRule <|.. PercentTax
+    Receipt <|-- DraftReceipt
+    Receipt <|-- FinalReceipt
+    CashRegister *-- Order
+    Order --> TaxRule
+    CashRegister ..> Receipt : writes
+    CashRegister --> OrderListener : tells
+    OrderListener <|.. OrderPanel
+    OrderListener <|.. ProductCard
 ```
 
-| File | Its job |
+| Package | Its job |
 |---|---|
-| `Menu.java` | The items and their prices |
-| `Order.java` | The quantities, tax and totals |
-| `Receipt.java` | The text of the receipt |
-| `Account.java` | The username and the password hash |
-| `LoginLimit.java` | The wait after 5 wrong passwords |
-| `ui/` | The windows |
+| `menu` | The products and their prices |
+| `order` | The quantities, tax, totals and receipt |
+| `account` | The login, the password hash and the wait after 5 wrong passwords |
+| `ui` | The windows |
+
+### OOP
+
+| Idea | Where |
+|---|---|
+| Encapsulation | `Order` keeps its quantities private and refuses a wrong one |
+| Abstraction | `Menu`, `Account`, `TaxRule` and `OrderListener` say what is needed, not how it is done |
+| Inheritance | `DraftReceipt` and `FinalReceipt` extend `Receipt` |
+| Polymorphism | `CashRegister` writes any `Receipt`, and each one ends in its own way |
+
+### SOLID
+
+| Principle | Where |
+|---|---|
+| Single responsibility | `PasswordHasher` only hashes, `FileAccount` only saves, `LoginLimit` only counts |
+| Open/closed | A new tax is a new `TaxRule`. `Order` does not change |
+| Liskov substitution | `ProtectedAccount` works anywhere an `Account` is needed |
+| Interface segregation | The interfaces are small. A listener writes only the methods it needs |
+| Dependency inversion | The windows receive a `Menu`, an `Account` and a `CashRegister`. `Main` connects them |
+
+### Design patterns
+
+| Pattern | Where |
+|---|---|
+| Observer | The cards and the order panel follow `CashRegister` |
+| Strategy | `TaxRule` |
+| Template method | `Receipt.write` |
+| Proxy | `ProtectedAccount` stands in front of `FileAccount` |
 
 ## Limits
 
 - One account. Admin and Cashier open the same dashboard
 - Orders are not saved after you close the program
 
+## Team
+
+- Mohamed Ahmed
+- Abdelaziz
+- Omar Nader
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), by the three of us.

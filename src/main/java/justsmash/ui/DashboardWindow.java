@@ -7,8 +7,6 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -16,8 +14,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.Timer;
-import justsmash.Menu;
-import justsmash.Product;
+import justsmash.menu.Menu;
+import justsmash.menu.Product;
+import justsmash.order.CashRegister;
 
 /** The cashier's window: the menu on the left and the current order on the right. */
 public class DashboardWindow extends JFrame {
@@ -26,19 +25,19 @@ public class DashboardWindow extends JFrame {
     private static final DateTimeFormatter CLOCK =
             DateTimeFormatter.ofPattern("EEEE, dd-MM-yyyy     h:mm:ss a", Locale.ENGLISH);
 
-    private final List<ProductCard> cards = new ArrayList<>();
-    private final OrderPanel orderPanel = new OrderPanel(() -> cards.forEach(ProductCard::clear));
     private final JLabel clock = Style.label("", Style.plain(16), Color.WHITE);
     private final Timer clockTimer = new Timer(1000, event -> updateClock());
 
-    public DashboardWindow() {
+    public DashboardWindow(Menu menu, CashRegister register) {
         super("Just Smash");
         setIconImages(Logo.windowIcons());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
+        OrderPanel orderPanel = new OrderPanel(register);
+        register.addListener(orderPanel);
         JPanel body = new JPanel(new BorderLayout(14, 0));
         body.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
-        body.add(createMenu(), BorderLayout.CENTER);
+        body.add(createMenu(menu, register), BorderLayout.CENTER);
         body.add(orderPanel, BorderLayout.EAST);
 
         JPanel content = new JPanel(new BorderLayout());
@@ -79,11 +78,11 @@ public class DashboardWindow extends JFrame {
         return header;
     }
 
-    private JScrollPane createMenu() {
+    private static JScrollPane createMenu(Menu menu, CashRegister register) {
         MenuGrid grid = new MenuGrid();
-        for (Product product : Menu.PRODUCTS) {
-            ProductCard card = new ProductCard(product, orderPanel::changeQuantity);
-            cards.add(card);
+        for (Product product : menu.products()) {
+            ProductCard card = new ProductCard(product, register);
+            register.addListener(card);
             grid.add(card);
         }
         JScrollPane scroll = new JScrollPane(grid);

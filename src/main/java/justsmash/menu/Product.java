@@ -1,4 +1,4 @@
-package justsmash;
+package justsmash.menu;
 
 import java.math.BigDecimal;
 

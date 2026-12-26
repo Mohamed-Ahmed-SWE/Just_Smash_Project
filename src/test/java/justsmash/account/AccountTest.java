@@ -1,10 +1,11 @@
-package justsmash;
+package justsmash.account;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Clock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,7 +21,7 @@ class AccountTest {
     @BeforeEach
     void setUp() {
         file = folder.resolve("data").resolve("account.properties");
-        account = new Account(file);
+        account = new FileAccount(file);
     }
 
     @Test
@@ -46,6 +47,18 @@ class AccountTest {
         assertFalse(account.exists());
         account.create("cashier", PASSWORD.toCharArray());
         assertThrows(IllegalStateException.class, () -> account.create("other", PASSWORD.toCharArray()));
+    }
+
+    @Test
+    void theProtectedAccountStopsGuessing() throws IOException {
+        Account guarded = new ProtectedAccount(account, Clock.systemUTC());
+        DemoAccount.createIn(guarded);
+        assertTrue(DemoAccount.isIn(account));
+        for (int i = 0; i < 5; i++) {
+            assertFalse(guarded.matches(DemoAccount.USERNAME, "wrong-password".toCharArray()));
+        }
+        assertThrows(TooManyTriesException.class,
+                () -> guarded.matches(DemoAccount.USERNAME, DemoAccount.PASSWORD.toCharArray()));
     }
 
     @Test

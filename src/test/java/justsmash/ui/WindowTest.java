@@ -8,6 +8,7 @@ import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.awt.GridLayout;
 import java.nio.file.Path;
+import java.time.Clock;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
@@ -15,7 +16,11 @@ import javax.swing.JPasswordField;
 import javax.swing.JSpinner;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
-import justsmash.Account;
+import justsmash.account.Account;
+import justsmash.account.FileAccount;
+import justsmash.menu.BurgerMenu;
+import justsmash.order.CashRegister;
+import justsmash.order.PercentTax;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,7 +37,7 @@ class WindowTest {
     @Test
     void theTotalsFollowEveryChange() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            DashboardWindow window = new DashboardWindow();
+            DashboardWindow window = newDashboard();
             JSpinner quantity = find(window, JSpinner.class, "Single Smash Classic quantity");
             JCheckBox burger = find(window, JCheckBox.class, "Single Smash Classic");
             JLabel total = find(window, JLabel.class, "total");
@@ -55,7 +60,7 @@ class WindowTest {
     @Test
     void theTotalButtonWorksForEveryOrder() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            DashboardWindow window = new DashboardWindow();
+            DashboardWindow window = newDashboard();
             JTextArea receipt = find(window, JTextArea.class, "receipt");
             for (int order = 0; order < 2; order++) {
                 find(window, JSpinner.class, "Water quantity").setValue(1);
@@ -74,14 +79,15 @@ class WindowTest {
     @Test
     void theWindowCanChangeItsSizeAndTheMenuFollows() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            DashboardWindow window = new DashboardWindow();
+            DashboardWindow window = newDashboard();
             assertTrue(window.isResizable());
             assertFalse(window.isUndecorated());
             window.pack();
+            // Windows keeps a window inside the screen, so the menu is tested alone.
             MenuGrid menu = find(window, MenuGrid.class, null);
-            for (int[] size : new int[][] {{960, 3}, {1500, 5}}) {
-                window.setSize(size[0], 800);
-                window.validate();
+            for (int[] size : new int[][] {{600, 3}, {1100, 5}}) {
+                menu.setSize(size[0], 800);
+                menu.doLayout();
                 assertEquals(size[1], ((GridLayout) menu.getLayout()).getColumns());
                 for (Component card : menu.getComponents()) {
                     assertEquals(menu.getComponent(0).getSize(), card.getSize());
@@ -93,15 +99,19 @@ class WindowTest {
 
     @Test
     void bothLoginButtonsWorkAndThePasswordIsHidden(@TempDir Path folder) throws Exception {
-        Account account = new Account(folder.resolve("account.properties"));
+        Account account = new FileAccount(folder.resolve("account.properties"));
         account.create("cashier", "for-tests-only".toCharArray());
         SwingUtilities.invokeAndWait(() -> {
-            LoginWindow window = new LoginWindow(account);
+            LoginWindow window = new LoginWindow(account, "", () -> { });
             assertNotNull(find(window, JPasswordField.class, null));
             assertEquals(1, find(window, JButton.class, "Cashier").getActionListeners().length);
             assertEquals(1, find(window, JButton.class, "Admin").getActionListeners().length);
             window.dispose();
         });
+    }
+
+    private static DashboardWindow newDashboard() {
+        return new DashboardWindow(new BurgerMenu(), new CashRegister(new PercentTax(14), Clock.systemUTC()));
     }
 
     private static <T extends Component> T find(Container parent, Class<T> type, String name) {

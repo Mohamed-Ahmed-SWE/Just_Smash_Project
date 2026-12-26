@@ -1,17 +1,21 @@
-package justsmash;
+package justsmash.order;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import justsmash.menu.BurgerMenu;
+import justsmash.menu.Product;
 import org.junit.jupiter.api.Test;
 
 class OrderTest {
-    private static final Product BURGER = Menu.PRODUCTS.get(0);
-    private static final Product FRIES = Menu.PRODUCTS.get(8);
-    private final Order order = new Order();
+    private static final List<Product> PRODUCTS = new BurgerMenu().products();
+    private static final Product BURGER = PRODUCTS.get(0);
+    private static final Product FRIES = PRODUCTS.get(8);
+    private final Order order = new Order(new PercentTax(14));
 
     private static BigDecimal money(String amount) {
         return new BigDecimal(amount);
@@ -54,29 +58,37 @@ class OrderTest {
     }
 
     @Test
+    void anotherTaxRuleNeedsNoChangeInTheOrder() {
+        Order withoutTax = new Order(new PercentTax(0));
+        withoutTax.setQuantity(BURGER, 1);
+        assertEquals(money("120.00"), withoutTax.getTotal());
+        assertEquals("Tax (0%)", withoutTax.getTaxLabel());
+    }
+
+    @Test
     void theReceiptShowsTheTotalsOnlyWhenAsked() {
         order.setQuantity(BURGER, 2);
-        Receipt receipt = new Receipt(LocalDateTime.of(2026, 1, 2, 15, 4, 5));
-        String items = receipt.write(order, false);
+        Purchase purchase = Purchase.startedAt(LocalDateTime.of(2026, 1, 2, 15, 4, 5));
+        String items = new DraftReceipt(purchase).write(order);
         assertTrue(items.contains("Time: 3:04:05 PM"));
         assertTrue(items.contains("1. Single Smash Classic x2"));
         assertFalse(items.contains("Sub Total"));
-        assertTrue(receipt.write(order, true).contains("273.60"));
+        assertTrue(new FinalReceipt(purchase).write(order).contains("273.60"));
     }
 
     @Test
     void everyReceiptLineFitsTheWidth() {
-        for (Product product : Menu.PRODUCTS) {
+        for (Product product : PRODUCTS) {
             order.setQuantity(product, Order.MAX_QUANTITY);
         }
-        new Receipt(LocalDateTime.now()).write(order, true).lines()
+        new FinalReceipt(Purchase.startedAt(LocalDateTime.now())).write(order).lines()
                 .forEach(line -> assertTrue(line.length() <= Receipt.WIDTH, line));
     }
 
     @Test
     void everyProductHasItsOwnNameAndAPicture() {
         Set<String> names = new HashSet<>();
-        for (Product product : Menu.PRODUCTS) {
+        for (Product product : PRODUCTS) {
             assertTrue(names.add(product.name()));
             assertTrue(product.price().signum() > 0);
             assertNotNull(getClass().getResource("/pictures/" + product.picture()), product.picture());

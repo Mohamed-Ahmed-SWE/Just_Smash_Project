@@ -12,26 +12,22 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
-import justsmash.Order;
-import justsmash.Product;
+import justsmash.menu.Product;
+import justsmash.order.CashRegister;
+import justsmash.order.Order;
+import justsmash.order.OrderListener;
 
 /** One product on the screen: its picture, name, price, quantity and check box. */
-class ProductCard extends RoundPanel {
-
-    /** Called with the new quantity, or with zero when the product is not chosen. */
-    interface QuantityListener {
-        void quantityChanged(Product product, int quantity);
-    }
-
+class ProductCard extends RoundPanel implements OrderListener {
     private final Product product;
-    private final QuantityListener listener;
+    private final CashRegister register;
     private final JSpinner quantity = new JSpinner(new SpinnerNumberModel(0, 0, Order.MAX_QUANTITY, 1));
     private final JCheckBox chosen = new JCheckBox("Purchase");
 
-    ProductCard(Product product, QuantityListener listener) {
+    ProductCard(Product product, CashRegister register) {
         super(new BorderLayout());
         this.product = product;
-        this.listener = listener;
+        this.register = register;
 
         quantity.setName(product.name() + " quantity");
         quantity.setFont(Style.bold(15));
@@ -58,7 +54,13 @@ class ProductCard extends RoundPanel {
         quantity.addChangeListener(event -> changeQuantity());
     }
 
-    void clear() {
+    @Override
+    public void orderChanged() {
+        // The card changes the order itself, so it already shows the right quantity.
+    }
+
+    @Override
+    public void orderCleared() {
         chosen.setSelected(false);
         quantity.setValue(0);
         showChoice();
@@ -82,19 +84,19 @@ class ProductCard extends RoundPanel {
             JOptionPane.showMessageDialog(getTopLevelAncestor(), "Please increase the item quantity");
             return;
         }
-        tellListener();
+        updateOrder();
     }
 
     private void changeQuantity() {
         if (chosen.isSelected()) {
             chosen.setSelected(getQuantity() > 0);
-            tellListener();
+            updateOrder();
         }
     }
 
-    private void tellListener() {
+    private void updateOrder() {
         showChoice();
-        listener.quantityChanged(product, chosen.isSelected() ? getQuantity() : 0);
+        register.changeQuantity(product, chosen.isSelected() ? getQuantity() : 0);
     }
 
     private void showChoice() {

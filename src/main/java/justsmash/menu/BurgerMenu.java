@@ -1,10 +1,10 @@
-package justsmash;
+package justsmash.menu;
 
 import java.util.List;
 
-/** The menu of the restaurant. To change a price or add an item, change this list. */
-public final class Menu {
-    public static final List<Product> PRODUCTS = List.of(
+/** The menu of Just Smash. To change a price or add an item, change this list. */
+public class BurgerMenu implements Menu {
+    private static final List<Product> PRODUCTS = List.of(
             new Product("Single Smash Classic", "120.0", "single-smash-classic.jpg"),
             new Product("Double Smash Classic", "150.0", "double-smash-classic.jpg"),
             new Product("Triple Smash Classic", "185.0", "triple-smash-classic.jpg"),
@@ -21,6 +21,8 @@ public final class Menu {
             new Product("V7 Cola", "20.0", "v7-cola.jpg"),
             new Product("Water", "10.0", "water.jpg"));
 
-    private Menu() {
+    @Override
+    public List<Product> products() {
+        return PRODUCTS;
     }
 }

@@ -1,4 +1,4 @@
-package justsmash;
+package justsmash.account;
 
 import static org.junit.jupiter.api.Assertions.*;
 
