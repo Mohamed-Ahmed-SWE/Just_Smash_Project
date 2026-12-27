@@ -6,7 +6,11 @@ A cashier program (point of sale) for a burger restaurant called Just Smash. It 
 
 ## Demo video
 
-<!-- PUT THE VIDEO LINK HERE -->
+
+
+https://github.com/user-attachments/assets/257a8199-a7c3-4778-b33e-c8fbb64d3e0a
+
+
 [Watch the demo](docs/demo.mp4)
 
 ## Features
