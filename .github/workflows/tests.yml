@@ -1,0 +1,40 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  library-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Look for known security problems in FlatLaf
+        run: |
+          version=$(grep -A1 '<artifactId>flatlaf<' pom.xml | sed -n 's/.*<version>\(.*\)<.*/\1/p')
+          test -n "$version"
+          curl -sSf https://api.osv.dev/v1/query \
+            -d "{\"version\": \"$version\", \"package\": {\"name\": \"com.formdev:flatlaf\", \"ecosystem\": \"Maven\"}}" \
+            -o result.json
+          cat result.json
+          test "$(tr -d '[:space:]' < result.json)" = "{}"
+
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Run the tests on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb && xvfb-run -a ./mvnw --batch-mode package
+      - name: Run the tests on Windows
+        if: runner.os == 'Windows'
+        run: .\mvnw.cmd --batch-mode package

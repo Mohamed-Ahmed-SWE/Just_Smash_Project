@@ -1,39 +1,150 @@
-# Just_Smash_Project
-- The Just Smash Point of Sale (POS) system is a Java-based desktop application designed for a fast-food restaurant named "Just Smash".
-- It provides a user-friendly interface for cashiers and administrators to manage orders, calculate totals, generate receipts, and handle basic transactions. The application includes a login system for secure access and a dashboard for order processing.
+# Just Smash
 
-## 🚀 Features
+A cashier program (point of sale) for a burger restaurant called Just Smash. It is a desktop program written in Java with Swing and [FlatLaf](https://www.formdev.com/flatlaf/).
 
+![The cashier's window](docs/screenshots/dashboard.png)
 
-### 🔐 Login System
-- **Purpose:** Secure access to the system.
-- **Credentials:**
-  - Username: `just_smash`
-  - Password: `1234*`
-- **Roles:**
-  - **Cashier:** Accesses the order processing dashboard.
-  - **Admin:** Same access as cashier.
-- **Validation:** Handles incorrect credentials and empty fields.
+## Demo video
 
-### 🖥️ Dashboard
-- **Menu Display:**
-  - Displays 15 menu items (e.g., Single Smash Classic, Fries, V7 Cola).
-  - Includes images, prices, checkboxes, and quantity spinners (0–20).
-- **Order Processing:**
-  - Calculates subtotal, tax, and total.
-  - Displays order details for receipt generation.
-- **Receipt Generation:**
-  - Prints a formatted summary including item breakdown, tax, and total.
-  - Requires "Total" button to be pressed first.
-- **Real-Time Clock:**
-  - Shows current date and time, updated every second.
-- **Buttons:**
-  - **Total:** Compute final amount.
-  - **Receipt:** Print the receipt.
-  - **Reset:** Clear selections and totals.
-  - **Exit:** Close the application.
-- **Window Dragging:** Custom draggable top panel.
+<!-- PUT THE VIDEO LINK HERE -->
+[Watch the demo](docs/demo.mp4)
 
-![images](https://github.com/user-attachments/assets/12986f64-a791-4f8b-860c-29202d2a6618)
+## Features
 
-![Screenshot 2025-06-08 061611](https://github.com/user-attachments/assets/82f54fb1-15dd-4224-8526-34f57227e739)
+- **Menu:** 15 items with a picture, a price and a quantity from 0 to 20
+- **Order:** the tax (14%), subtotal and total follow every change
+- **Receipt:** shows the items while you choose them, adds the totals, and prints
+- **Login:** only a hash of the password is saved, and 5 wrong passwords need a wait
+- **Clock:** the time and date, updated every second
+- **Window:** move it, minimize it or make it any size. The menu arranges itself
+
+## Screenshots
+
+| Login | A small window |
+|---|---|
+| ![The login window with the demo account](docs/screenshots/login.png) | ![The menu in three columns](docs/screenshots/small.png) |
+
+## How to run
+
+You need [Java 17 or newer](https://adoptium.net/) (the JDK). The first run downloads Maven for you.
+
+On Windows:
+
+```powershell
+.\mvnw.cmd package
+java -jar target\just-smash.jar
+```
+
+On Linux or macOS:
+
+```bash
+./mvnw package
+java -jar target/just-smash.jar
+```
+
+The first command also runs the tests.
+
+## Login
+
+| Username | Password |
+|---|---|
+| `cashier` | `smash123` |
+
+This is a demo account that everyone can see. To use your own, delete `data/account.properties` if it is there, then start the program like this and choose a username and password:
+
+```
+java -jar target/just-smash.jar --own-account
+```
+
+## How to use it
+
+1. Choose a quantity, then tick **Purchase**.
+2. Press **Total** to add the totals to the receipt.
+3. Press **Receipt** to print it.
+4. Press **Reset** to start the next order.
+
+## How it works
+
+It was our project for the object-oriented programming (OOP) course. The rules of the shop know nothing about the windows, so they can be tested alone.
+
+```mermaid
+classDiagram
+    class Menu {
+        <<interface>>
+    }
+    class Account {
+        <<interface>>
+    }
+    class TaxRule {
+        <<interface>>
+    }
+    class OrderListener {
+        <<interface>>
+    }
+    class Receipt {
+        <<abstract>>
+    }
+    Menu <|.. BurgerMenu
+    Account <|.. FileAccount
+    Account <|.. ProtectedAccount
+    ProtectedAccount --> Account : protects
+    TaxRule <|.. PercentTax
+    Receipt <|-- DraftReceipt
+    Receipt <|-- FinalReceipt
+    CashRegister *-- Order
+    Order --> TaxRule
+    CashRegister ..> Receipt : writes
+    CashRegister --> OrderListener : tells
+    OrderListener <|.. OrderPanel
+    OrderListener <|.. ProductCard
+```
+
+| Package | Its job |
+|---|---|
+| `menu` | The products and their prices |
+| `order` | The quantities, tax, totals and receipt |
+| `account` | The login, the password hash and the wait after 5 wrong passwords |
+| `ui` | The windows |
+
+### OOP
+
+| Idea | Where |
+|---|---|
+| Encapsulation | `Order` keeps its quantities private and refuses a wrong one |
+| Abstraction | `Menu`, `Account`, `TaxRule` and `OrderListener` say what is needed, not how it is done |
+| Inheritance | `DraftReceipt` and `FinalReceipt` extend `Receipt` |
+| Polymorphism | `CashRegister` writes any `Receipt`, and each one ends in its own way |
+
+### SOLID
+
+| Principle | Where |
+|---|---|
+| Single responsibility | `PasswordHasher` only hashes, `FileAccount` only saves, `LoginLimit` only counts |
+| Open/closed | A new tax is a new `TaxRule`. `Order` does not change |
+| Liskov substitution | `ProtectedAccount` works anywhere an `Account` is needed |
+| Interface segregation | The interfaces are small. A listener writes only the methods it needs |
+| Dependency inversion | The windows receive a `Menu`, an `Account` and a `CashRegister`. `Main` connects them |
+
+### Design patterns
+
+| Pattern | Where |
+|---|---|
+| Observer | The cards and the order panel follow `CashRegister` |
+| Strategy | `TaxRule` |
+| Template method | `Receipt.write` |
+| Proxy | `ProtectedAccount` stands in front of `FileAccount` |
+
+## Limits
+
+- One account. Admin and Cashier open the same dashboard
+- Orders are not saved after you close the program
+
+## Team
+
+- Mohamed Ahmed
+- Abdelaziz
+- Omar Nader
+
+## License
+
+[MIT](LICENSE), by the three of us.
